@@ -884,8 +884,8 @@ class OraAggregateData:
         """
 
         all_valid_ora_statuses = set()
-        all_valid_ora_statuses.update(AssessmentWorkflow().STATUS_VALUES)
-        all_valid_ora_statuses.update(TeamAssessmentWorkflow().STATUS_VALUES)
+        all_valid_ora_statuses.update(AssessmentWorkflow.STATUS_VALUES)
+        all_valid_ora_statuses.update(TeamAssessmentWorkflow.STATUS_VALUES)
 
         if desired_statuses:
             statuses = [st for st in all_valid_ora_statuses if st in desired_statuses]

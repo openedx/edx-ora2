@@ -68,7 +68,8 @@ class AssessmentWorkflow(TimeStampedModel, StatusModel):
     """
     STAFF_STEP_NAME = 'staff'
 
-    STEPS = sorted(ASSESSMENT_API_DICT.keys())
+    # Staff goes last so the "status" field keeps its first-step default.
+    STEPS = sorted(ASSESSMENT_API_DICT.keys() - {STAFF_STEP_NAME}) + [STAFF_STEP_NAME]
 
     STATUSES = [
         # User has done all necessary assessment but hasn't been
@@ -95,6 +96,10 @@ class AssessmentWorkflow(TimeStampedModel, StatusModel):
         settings, 'ORA2_ASSESSMENT_SCORE_PRIORITY',
         DEFAULT_ASSESSMENT_SCORE_PRIORITY
     )
+    ASSESSMENT_SCORE_PRIORITY = (
+        ASSESSMENT_SCORE_PRIORITY if STAFF_STEP_NAME in ASSESSMENT_SCORE_PRIORITY
+        else [STAFF_STEP_NAME, *ASSESSMENT_SCORE_PRIORITY]
+    )
 
     STAFF_ANNOTATION_TYPE = "staff_defined"
 
@@ -112,20 +117,6 @@ class AssessmentWorkflow(TimeStampedModel, StatusModel):
         ordering = ["-created"]
         # TODO: In migration, need a non-unique index on (course_id, item_id, status)
         app_label = "workflow"
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if 'staff' not in AssessmentWorkflow.STEPS:
-            new_list = ['staff']
-            new_list.extend(AssessmentWorkflow.STEPS)
-            AssessmentWorkflow.STEPS = new_list
-            AssessmentWorkflow.STATUS_VALUES = AssessmentWorkflow.STEPS + AssessmentWorkflow.STATUSES
-            AssessmentWorkflow.STATUS = Choices(*AssessmentWorkflow.STATUS_VALUES)
-
-        if 'staff' not in AssessmentWorkflow.ASSESSMENT_SCORE_PRIORITY:
-            new_list = ['staff']
-            new_list.extend(AssessmentWorkflow.ASSESSMENT_SCORE_PRIORITY)
-            AssessmentWorkflow.ASSESSMENT_SCORE_PRIORITY = new_list
 
     @classmethod
     @transaction.atomic

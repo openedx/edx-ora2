@@ -1,16 +1,34 @@
 """ Tests for ORA workflow models """
+from operator import attrgetter
 from unittest import mock
 
 from contextlib import contextmanager
 import ddt
 from freezegun import freeze_time
 
+from django.test import SimpleTestCase
 from django.utils.timezone import now
 
 from openassessment.test_utils import CacheResetTest
 from openassessment.workflow.errors import AssessmentWorkflowInternalError
-from openassessment.workflow.models import TeamAssessmentWorkflow, AssessmentWorkflowStep
+from openassessment.workflow.models import AssessmentWorkflow, TeamAssessmentWorkflow, AssessmentWorkflowStep
 from openassessment.workflow.test.factories import AssessmentWorkflowStepFactory
+
+
+class AssessmentWorkflowClassTest(SimpleTestCase):
+    """ Tests for the AssessmentWorkflow class attributes """
+
+    def test_class_attributes(self):
+        """ Staff is set up in the class body, and building an instance changes nothing """
+        attrs = attrgetter('STEPS', 'STATUS_VALUES', 'ASSESSMENT_SCORE_PRIORITY')
+        before = attrs(AssessmentWorkflow)
+        AssessmentWorkflow()
+        self.assertEqual(attrs(AssessmentWorkflow), before)
+        status = AssessmentWorkflow._meta.get_field('status')  # pylint: disable=protected-access
+        self.assertEqual([value for value, _ in status.choices], AssessmentWorkflow.STATUS_VALUES)
+        self.assertEqual(status.default, 'peer')
+        self.assertIn('staff', AssessmentWorkflow.STEPS)
+        self.assertEqual(AssessmentWorkflow.ASSESSMENT_SCORE_PRIORITY[0], 'staff')
 
 
 @ddt.ddt
