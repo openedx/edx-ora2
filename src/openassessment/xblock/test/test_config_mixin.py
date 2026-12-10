@@ -7,11 +7,13 @@ from unittest import mock
 
 import ddt
 from django.test import TestCase
+from edx_toggles.toggles import WaffleFlag, WaffleSwitch
 
 from openassessment.xblock.config_mixin import (
     ConfigMixin,
     ALL_FILES_URLS,
     FEATURE_TOGGLES_BY_FLAG_NAME,
+    WAFFLE_SWITCHES,
     TEAM_SUBMISSIONS,
     USER_STATE_UPLOAD_DATA,
     RUBRIC_REUSE,
@@ -161,6 +163,16 @@ class ConfigMixinTest(TestCase):
             'is_selectable_learner_waiting_review_enabled',
         )
 
+    def test_feature_check_builds_no_toggles(self):
+        """
+        Repeated feature checks reuse the same toggles.
+        """
+        ConfigMixin().is_feature_enabled(TEAM_SUBMISSIONS)
+        with mock.patch.object(WaffleSwitch, '_class_instances', set()) as switches, \
+                mock.patch.object(WaffleFlag, '_class_instances', set()) as flags:
+            ConfigMixin().is_feature_enabled(TEAM_SUBMISSIONS)
+        self.assertEqual(switches | flags, set())
+
     def _run_feature_toggle_test(  # pylint: disable=too-many-positional-arguments
         self, flag_name, waffle_switch_input, waffle_flag_input, settings_input, feature_property
     ):
@@ -179,8 +191,9 @@ class ConfigMixinTest(TestCase):
         my_block = MockBlock()
         settings_feature_key = FEATURE_TOGGLES_BY_FLAG_NAME[flag_name]
 
-        with mock.patch('openassessment.xblock.config_mixin.WaffleSwitch', autospec=True) as MockWaffleSwitch:
-            MockWaffleSwitch.return_value.is_enabled.return_value = waffle_switch_input
+        with mock.patch.object(
+            WAFFLE_SWITCHES[flag_name], 'is_enabled', return_value=waffle_switch_input
+        ) as mock_switch_is_enabled:
             with mock.patch(
                 'openassessment.xblock.config_mixin.import_course_waffle_flag', autospec=True
             ) as mock_course_waffle_flag:
@@ -200,5 +213,4 @@ class ConfigMixinTest(TestCase):
                 self.assertEqual(expected_output, getattr(my_block, feature_property, None))
 
         if not waffle_flag_input:
-            mock_switch_instance = MockWaffleSwitch.return_value
-            mock_switch_instance.is_enabled.assert_called_once_with()
+            mock_switch_is_enabled.assert_called_once_with()
