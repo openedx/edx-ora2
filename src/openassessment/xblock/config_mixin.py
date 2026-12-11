@@ -2,6 +2,8 @@
 Mixin for determining configuration and feature-toggle state relevant to an ORA block.
 """
 
+from functools import cache
+
 from django.conf import settings
 from django.utils.functional import cached_property
 from edx_toggles.toggles import WaffleSwitch
@@ -29,6 +31,19 @@ FEATURE_TOGGLES_BY_FLAG_NAME = {
     ENABLE_PEER_CONFIGURABLE_GRADING: 'ENABLE_ORA_PEER_CONFIGURABLE_GRADING',
 }
 
+WAFFLE_SWITCHES = {
+    name: WaffleSwitch(f"{WAFFLE_NAMESPACE}.{name}", module_name=__name__)  # pylint: disable=toggle-missing-annotation
+    for name in FEATURE_TOGGLES_BY_FLAG_NAME
+}
+
+
+@cache
+def _build_waffle_flag(flag_class, flag_name):
+    """
+    Returns a ``flag_class`` object in WAFFLE_NAMESPACE with the given ``flag_name``, built once.
+    """
+    return flag_class(f"{WAFFLE_NAMESPACE}.{flag_name}", module_name=__name__)
+
 
 class ConfigMixin:
     """
@@ -37,11 +52,10 @@ class ConfigMixin:
     @staticmethod
     def _waffle_switch(switch_name):
         """
-        Returns a ``WaffleSwitch`` object in WAFFLE_NAMESPACE
+        Returns the ``WaffleSwitch`` object in WAFFLE_NAMESPACE
         with the given ``switch_name``.
         """
-        # pylint: disable=toggle-missing-annotation
-        return WaffleSwitch(f"{WAFFLE_NAMESPACE}.{switch_name}", module_name=__name__)
+        return WAFFLE_SWITCHES[switch_name]
 
     @staticmethod
     def _course_waffle_flag(flag_name):
@@ -49,9 +63,7 @@ class ConfigMixin:
         Returns a ``CourseWaffleFlag`` object in WAFFLE_NAMESPACE
         with the given ``flag_name``.
         """
-        CourseWaffleFlag = import_course_waffle_flag()  # pylint: disable=invalid-name
-        # pylint: disable=toggle-missing-annotation
-        return CourseWaffleFlag(f"{WAFFLE_NAMESPACE}.{flag_name}", module_name=__name__)
+        return _build_waffle_flag(import_course_waffle_flag(), flag_name)
 
     @staticmethod
     def _waffle_flag(flag_name):
@@ -59,9 +71,7 @@ class ConfigMixin:
         Return a ``WaffleFlag`` object in WAFFLE_NAMESPACE
         with the given ``flag_name``.
         """
-        WaffleFlag = import_waffle_flag()  # pylint: disable=invalid-name
-        # pylint: disable=toggle-missing-annotation
-        return WaffleFlag(f"{WAFFLE_NAMESPACE}.{flag_name}", module_name=__name__)
+        return _build_waffle_flag(import_waffle_flag(), flag_name)
 
     @staticmethod
     def _settings_toggle_enabled(toggle_name):
