@@ -368,10 +368,12 @@ class StaffWorkflowListViewIntegrationTests(TestStaffWorkflowListViewBase):
 
     @scenario('data/simple_self_staff_scenario.xml', user_id='Bob')
     def test_not_staff(self, xblock):
-        response = self.request(xblock, 'list_staff_workflows', '{}')
-        self.assertIn(
-            "You do not have permission to access ORA staff grading.",
-            response.decode('utf-8')
+        response = self.request(xblock, 'list_staff_workflows', '{}', response_format='response')
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.content_type, 'application/json')
+        self.assertDictEqual(
+            json.loads(response.body.decode('utf-8')),
+            {'error': 'You do not have permission to access ORA staff grading.'}
         )
 
 

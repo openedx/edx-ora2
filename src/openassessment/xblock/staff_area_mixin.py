@@ -10,6 +10,7 @@ from webob import Response
 from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 from xblock.core import XBlock
+from xblock.exceptions import JsonHandlerError
 from submissions.errors import SubmissionNotFoundError
 from openassessment.assessment.errors import PeerAssessmentInternalError
 from openassessment.fileupload.api import delete_shared_files_for_team, remove_file
@@ -49,7 +50,7 @@ def require_global_admin(error_key):
     return _decorator
 
 
-def require_course_staff(error_key, with_json_handler=False):
+def require_course_staff(error_key, with_json_handler=False, raise_json_error=False):
     """
     Method decorator to restrict access to an XBlock render
     method to only course staff.
@@ -57,6 +58,10 @@ def require_course_staff(error_key, with_json_handler=False):
     Args:
         error_key (str): The key for the error message to display to the
             user if they do not have sufficient permissions.
+        with_json_handler (bool): If True, return a {"success": False, "msg": ...}
+            dict to non-staff users instead of rendering an error page.
+        raise_json_error (bool): If True, raise a 403 JsonHandlerError when access
+            is denied. Only for use on XBlock json_handler methods.
 
     Returns:
         decorated function
@@ -71,6 +76,8 @@ def require_course_staff(error_key, with_json_handler=False):
                 "STUDENT_GRADE": xblock._("You do not have permission to access ORA staff grading."),
             }
 
+            if raise_json_error and (not xblock.is_course_staff or xblock.in_studio_preview):
+                raise JsonHandlerError(403, permission_errors[error_key])
             if not xblock.is_course_staff and with_json_handler:
                 return {"success": False, "msg": permission_errors[error_key]}
             elif not xblock.is_course_staff or xblock.in_studio_preview:

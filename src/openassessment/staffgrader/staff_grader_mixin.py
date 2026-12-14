@@ -82,7 +82,7 @@ class StaffGraderMixin:
     """
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     @require_submission_uuid(validate=False)
     def check_submission_lock(self, submission_uuid, data, suffix=""):  # pylint: disable=unused-argument
         """
@@ -98,7 +98,7 @@ class StaffGraderMixin:
         return SubmissionLockSerializer(submission_lock, context=context).data
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     @require_submission_uuid(validate=True)
     def claim_submission_lock(self, submission_uuid, data, suffix=''):  # pylint: disable=unused-argument
         """
@@ -120,7 +120,7 @@ class StaffGraderMixin:
             raise JsonHandlerError(403, err.get_error_code()) from err
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     @require_submission_uuid(validate=False)
     def delete_submission_lock(self, submission_uuid, data, suffix=''):  # pylint: disable=unused-argument
         """
@@ -142,7 +142,7 @@ class StaffGraderMixin:
             raise JsonHandlerError(403, err.get_error_code()) from err
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     def batch_delete_submission_lock(self, data, suffix=''):  # pylint: disable=unused-argument
         """
         Given a list of submission UUIDs, clear those that we currently have locks for.
@@ -169,7 +169,7 @@ class StaffGraderMixin:
             raise JsonHandlerError(500, str(err)) from err
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     def list_staff_workflows(self, data, suffix=''):  # pylint: disable=unused-argument
         """
         Returns data for the base "list" view, showing a summary of all graded / gradable items in the given assignment
@@ -202,7 +202,7 @@ class StaffGraderMixin:
         return result
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     def list_assessments_to(self, data: dict, suffix="") -> List[dict]:  # pylint: disable=unused-argument
         """
         List the assessments given by an user (according to
@@ -219,7 +219,7 @@ class StaffGraderMixin:
         return generate_assessment_to_data(data["item_id"], data["submission_uuid"])
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     def list_assessments_from(self, data: dict, suffix="") -> List[dict]:  # pylint: disable=unused-argument
         """
         List the assessments received by an user (according to
@@ -387,7 +387,7 @@ class StaffGraderMixin:
         return assessments_by_identifying_uuid
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     @require_submission_uuid(validate=True)
     def get_submission_info(self, submission_uuid, _, suffix=''):  # pylint: disable=unused-argument
         """
@@ -422,7 +422,7 @@ class StaffGraderMixin:
         }
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     @require_submission_uuid(validate=True)
     def get_assessment_info(self, submission_uuid, _, suffix=''):  # pylint: disable=unused-argument
         """
@@ -470,7 +470,7 @@ class StaffGraderMixin:
         return AssessmentSerializer(assessment).data
 
     @XBlock.json_handler
-    @require_course_staff("STUDENT_GRADE")
+    @require_course_staff("STUDENT_GRADE", raise_json_error=True)
     @require_submission_uuid(validate=True)
     def submit_staff_assessment(self, submission_uuid, data, suffix=''):  # pylint: disable=unused-argument
         """
