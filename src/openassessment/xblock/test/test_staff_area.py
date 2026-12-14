@@ -5,12 +5,14 @@ Tests for the staff area.
 
 from collections import namedtuple
 import json
+from unittest import TestCase
 import urllib
 
 import ddt
 from django.test.utils import override_settings
 from mock import MagicMock, Mock, PropertyMock, call, patch
 from testfixtures import log_capture
+from xblock.exceptions import JsonHandlerError
 
 from submissions import api as sub_api
 from submissions import team_api as team_sub_api
@@ -24,6 +26,7 @@ from openassessment.fileupload.exceptions import FileUploadInternalError
 from openassessment.tests.factories import UserFactory
 from openassessment.workflow import api as workflow_api
 from openassessment.workflow import team_api as team_workflow_api
+from openassessment.xblock.staff_area_mixin import require_course_staff
 from openassessment.xblock.utils.data_conversion import prepare_submission_for_serialization
 from openassessment.xblock.test.base import XBlockHandlerTestCase, scenario
 from openassessment.xblock.test.test_team import (
@@ -101,6 +104,60 @@ class UserStateService:
             'saved_files_descriptions': json.dumps(SAVED_FILES_DESCRIPTIONS),
             'saved_files_names': json.dumps(SAVED_FILES_NAMES)
         }
+
+
+@ddt.ddt
+class TestRequireCourseStaff(TestCase):
+    """
+    Unit tests for the require_course_staff decorator.
+    """
+    error_message = "You do not have permission to access ORA staff grading."
+
+    def setUp(self):
+        super().setUp()
+        self.handler = Mock(return_value='handler-result')
+
+    def _xblock(self, is_course_staff, in_studio_preview):
+        return Mock(is_course_staff=is_course_staff, in_studio_preview=in_studio_preview, _=lambda msg: msg)
+
+    @ddt.data({}, {'with_json_handler': True}, {'raise_json_error': True})
+    def test_staff_allowed(self, decorator_kwargs):
+        xblock = self._xblock(is_course_staff=True, in_studio_preview=False)
+        wrapped = require_course_staff("STUDENT_GRADE", **decorator_kwargs)(self.handler)
+
+        self.assertEqual(wrapped(xblock, 'data'), 'handler-result')
+        self.handler.assert_called_once_with(xblock, 'data')
+
+    @ddt.data((False, False), (True, True), (False, True))
+    @ddt.unpack
+    def test_default_renders_error(self, is_course_staff, in_studio_preview):
+        xblock = self._xblock(is_course_staff, in_studio_preview)
+        wrapped = require_course_staff("STUDENT_GRADE")(self.handler)
+
+        self.assertEqual(wrapped(xblock, 'data'), xblock.render_error.return_value)
+        xblock.render_error.assert_called_once_with(self.error_message)
+        self.handler.assert_not_called()
+
+    def test_with_json_handler_returns_failure_dict(self):
+        xblock = self._xblock(is_course_staff=False, in_studio_preview=False)
+        wrapped = require_course_staff("STUDENT_GRADE", with_json_handler=True)(self.handler)
+
+        self.assertEqual(wrapped(xblock, 'data'), {"success": False, "msg": self.error_message})
+        self.handler.assert_not_called()
+
+    @ddt.data((False, False), (True, True), (False, True))
+    @ddt.unpack
+    def test_raise_json_error(self, is_course_staff, in_studio_preview):
+        xblock = self._xblock(is_course_staff, in_studio_preview)
+        wrapped = require_course_staff("STUDENT_GRADE", raise_json_error=True)(self.handler)
+
+        with self.assertRaises(JsonHandlerError) as error_context:
+            wrapped(xblock, 'data')
+
+        self.assertEqual(error_context.exception.status_code, 403)
+        self.assertEqual(error_context.exception.message, self.error_message)
+        xblock.render_error.assert_not_called()
+        self.handler.assert_not_called()
 
 
 @ddt.ddt

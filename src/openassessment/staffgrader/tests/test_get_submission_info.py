@@ -27,8 +27,8 @@ class GetSubmissionInfoTests(StaffGraderMixinTestBase):
         """ How does the endpoint behave when the requester doesn't have proper permissions? """
         xblock.xmodule_runtime = Mock(user_is_staff=False)
         response = self.request(xblock, {'submission_uuid': 'meaningless-value'})
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('You do not have permission to access ORA staff grading.', response.body.decode('UTF-8'))
+        self.assertEqual(response.content_type, 'application/json')
+        self.assert_response(response, 403, {'error': 'You do not have permission to access ORA staff grading.'})
 
     @contextmanager
     def _mock_parse_submission_raw_answer(self, **kwargs):

@@ -413,3 +413,51 @@ class TestStaffGraderMixin(XBlockHandlerTestCase):
             'success': False,
             'msg': 'Your team assessment could not be submitted.'
         })
+
+
+class TestStaffGraderPermissions(XBlockHandlerTestCase):
+    """ Staff grader handlers should refuse users without staff access with a JSON 403 """
+
+    handler_names = [
+        'list_staff_workflows',
+        'list_assessments_to',
+        'list_assessments_from',
+        'get_submission_info',
+        'get_assessment_info',
+        'submit_staff_assessment',
+        'check_submission_lock',
+        'claim_submission_lock',
+        'delete_submission_lock',
+        'batch_delete_submission_lock',
+    ]
+
+    def assert_all_handlers_forbidden(self, xblock):
+        request_data = json.dumps({'submission_uuid': str(uuid4()), 'item_id': 'item', 'submission_uuids': []})
+        for handler_name in self.handler_names:
+            with self.subTest(handler=handler_name):
+                response = self.request(xblock, handler_name, request_data, response_format='response')
+                self.assertEqual(response.status_code, HTTPStatus.FORBIDDEN)
+                self.assertEqual(response.content_type, 'application/json')
+                self.assertDictEqual(
+                    json.loads(response.body.decode('utf-8')),
+                    {'error': 'You do not have permission to access ORA staff grading.'}
+                )
+
+    @scenario('data/basic_scenario.xml', user_id='not-staff')
+    def test_non_staff_forbidden(self, xblock):
+        xblock.xmodule_runtime = Mock(user_is_staff=False, anonymous_student_id='not-staff')
+        self.assert_all_handlers_forbidden(xblock)
+
+    @scenario('data/basic_scenario.xml')
+    def test_studio_preview_forbidden(self, xblock):
+        # In Studio preview the runtime reports staff access but there is no user ID
+        xblock.xmodule_runtime = Mock(user_is_staff=True, anonymous_student_id='staff')
+        self.assert_all_handlers_forbidden(xblock)
+
+    @scenario('data/basic_scenario.xml', user_id='staff')
+    def test_staff_allowed(self, xblock):
+        xblock.xmodule_runtime = Mock(user_is_staff=True, anonymous_student_id='staff')
+        request_data = json.dumps({'submission_uuid': str(uuid4())})
+        response = self.request(xblock, 'check_submission_lock', request_data, response_format='response')
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertDictEqual(json.loads(response.body.decode('utf-8')), {'lock_status': 'unlocked'})
