@@ -5,6 +5,7 @@ Tests for the staff area.
 
 from collections import namedtuple
 import json
+import re
 import urllib
 
 import ddt
@@ -241,6 +242,27 @@ class TestCourseStaff(XBlockHandlerTestCase):
         resp = self.request(xblock, 'render_staff_area', json.dumps({}))
         self.assertIn("view assignment statistics", resp.decode('utf-8').lower())
         self.assertIn("n/a", resp.decode('utf-8').lower())
+
+    @scenario('data/basic_scenario.xml', user_id='Bob')
+    def test_staff_area_learner_progress_table(self, xblock):
+        # Simulate that we are course staff
+        xblock.xmodule_runtime = self._create_mock_runtime(
+            xblock.scope_ids.usage_id, True, False, "Bob"
+        )
+        # Create a submission for Bob, which puts him in the peer step
+        self._create_submission(
+            xblock.get_student_item_dict(),
+            prepare_submission_for_serialization(("Bob Answer 1", "Bob Answer 2")),
+            ['peer', 'self']
+        )
+
+        resp = self.request(xblock, 'render_staff_area', json.dumps({})).decode('utf-8')
+
+        # Each step is listed with the number of learners in it
+        rows = re.findall(r'<td class="label">(\w+)</td>\s*<td class="value">(\d+)</td>', resp)
+        counts, __ = xblock.get_workflow_status_counts()
+        self.assertEqual(rows, [(item['status'], str(item['count'])) for item in counts])
+        self.assertIn(('peer', '1'), rows)
 
     @scenario('data/basic_scenario.xml', user_id='Bob')
     def test_staff_area_student_info_no_submission(self, xblock):
