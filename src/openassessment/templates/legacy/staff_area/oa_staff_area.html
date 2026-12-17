@@ -96,10 +96,10 @@
                         </thead>
 
                         <tbody>
-                        {% for key, value in status_counts.items %}
+                        {% for item in status_counts %}
                             <tr>
-                                <td class="label">{{ key }}</td>
-                                <td class="value">{{ value }}</td>
+                                <td class="label">{{ item.status }}</td>
+                                <td class="value">{{ item.count }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
