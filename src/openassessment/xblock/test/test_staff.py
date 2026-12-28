@@ -63,7 +63,7 @@ class TestStaffAssessmentRender(StaffAssessmentTestBase):
             'status_value': 'Not Available',
             'button_active': 'disabled="disabled" aria-expanded="false"',
             'step_classes': 'is--unavailable',
-            'xblock_id': xblock.scope_ids.usage_id
+            'xblock_id': str(xblock.scope_ids.usage_id)
         }
         # Problem not yet started, Staff Grade section is marked "Not Available"
         self._assert_path_and_context(xblock, unavailable_context)
@@ -89,7 +89,7 @@ class TestStaffAssessmentRender(StaffAssessmentTestBase):
                                    'the required steps of this problem.',
                 'button_active': 'aria-expanded="false"',
                 'step_classes': 'is--initially--collapsed',
-                'xblock_id': xblock.scope_ids.usage_id
+                'xblock_id': str(xblock.scope_ids.usage_id)
             }
         )
 
@@ -103,7 +103,7 @@ class TestStaffAssessmentRender(StaffAssessmentTestBase):
                     'icon_class': 'fa-check',
                     'step_classes': 'is--showing',
                     'button_active': 'aria-expanded="true"',
-                    'xblock_id': xblock.scope_ids.usage_id
+                    'xblock_id': str(xblock.scope_ids.usage_id)
                 }
             )
 
@@ -116,7 +116,7 @@ class TestStaffAssessmentRender(StaffAssessmentTestBase):
                     'icon_class': 'fa-exclamation-triangle',
                     'button_active': 'disabled="disabled" aria-expanded="false"',
                     'step_classes': 'is--unavailable',
-                    'xblock_id': xblock.scope_ids.usage_id
+                    'xblock_id': str(xblock.scope_ids.usage_id)
                 }
             )
 
@@ -138,7 +138,7 @@ class TestStaffAssessmentRender(StaffAssessmentTestBase):
                                    'You will receive your grade after the assessment is complete.',
                 'step_classes': 'is--showing',
                 'button_active': 'aria-expanded="true"',
-                'xblock_id': xblock.scope_ids.usage_id
+                'xblock_id': str(xblock.scope_ids.usage_id)
             }
         )
 
@@ -151,7 +151,7 @@ class TestStaffAssessmentRender(StaffAssessmentTestBase):
                 'icon_class': 'fa-check',
                 'step_classes': 'is--complete is--empty',
                 'button_active': 'disabled="disabled" aria-expanded="false"',
-                'xblock_id': xblock.scope_ids.usage_id
+                'xblock_id': str(xblock.scope_ids.usage_id)
             }
         )
 
@@ -396,7 +396,7 @@ class TestStaffTeamAssessment(StaffAssessmentTestBase):
         A shortcut method to setup ORA xblock and add a user submission or a team submission to the block.
         """
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, 'Bob'
+            str(xblock.scope_ids.usage_id), True, False, 'Bob'
         )
         # pylint: disable=protected-access
         xblock.runtime._services['user'] = NullUserService()
@@ -407,7 +407,7 @@ class TestStaffTeamAssessment(StaffAssessmentTestBase):
         xblock.location = usage_id
         xblock.user_state_upload_data_enabled = Mock(return_value=True)
         student_item = STUDENT_ITEM.copy()
-        student_item["item_id"] = usage_id
+        student_item["item_id"] = str(usage_id)
 
         xblock.is_team_assignment = Mock(return_value=True)
         anonymous_user_ids_for_team = ['Bob', 'Alice', 'Chris']
@@ -415,7 +415,7 @@ class TestStaffTeamAssessment(StaffAssessmentTestBase):
         arbitrary_test_user = UserFactory.create()
         return self._create_team_submission(
             STUDENT_ITEM['course_id'],
-            usage_id,
+            str(usage_id),
             MOCK_TEAM_ID,
             arbitrary_test_user.id,
             anonymous_user_ids_for_team,

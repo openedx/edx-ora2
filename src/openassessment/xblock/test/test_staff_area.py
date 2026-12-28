@@ -128,7 +128,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_course_staff_area(self, xblock):
         # If we're not course staff, we shouldn't see the staff area
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         resp = self.request(xblock, 'render_staff_area', json.dumps({}))
         self.assertNotIn("view assignment statistics", resp.decode('utf-8').lower())
@@ -141,7 +141,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     @scenario('data/basic_scenario.xml', user_id='Bob')
     def test_view_in_studio_button(self, xblock):
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
 
         # If we are not course staff,then we should NOT see the studio link
@@ -161,7 +161,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_get_studio_url(self, xblock):
         # Given we are staff viewing an ORA
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
 
         # Mock the location of the vertical, returned when we run str(block)
@@ -179,7 +179,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_course_student_debug_info(self, xblock):
         # If we're not course staff, we shouldn't see the debug info
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         resp = self.request(xblock, 'render_student_info', json.dumps({}))
         self.assertIn("you do not have permission", resp.decode('utf-8').lower())
@@ -195,7 +195,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         # In this case, the runtime will tell us that we're staff,
         # but no user ID will be set.
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.mfe_views_enabled = False
 
@@ -212,7 +212,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_dates_table(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
 
         # Verify that we can render without error
@@ -234,7 +234,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_dates_distant_past_and_future(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
 
         # Verify that we can render without error
@@ -246,7 +246,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_no_submission(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         request = namedtuple('Request', 'params')
         request.params = {"student_id": "test_student"}
@@ -258,12 +258,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_peer_only(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(
             bob_item, prepare_submission_for_serialization(("Bob Answer 1", "Bob Answer 2")), ['peer']
@@ -299,11 +299,11 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_self_only(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(
             bob_item, prepare_submission_for_serialization(("Bob Answer 1", "Bob Answer 2")), ['self']
@@ -334,11 +334,11 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_staff_only_no_options(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(
             bob_item, prepare_submission_for_serialization(("Bob Answer 1", "Bob Answer 2")), ['staff']
@@ -368,11 +368,11 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_staff_only(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(
             bob_item, prepare_submission_for_serialization(("Bob Answer 1", "Bob Answer 2")), ['staff']
@@ -410,12 +410,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
 
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(
             bob_item, prepare_submission_for_serialization(("Bob Answer 1", "Bob Answer 2")), ['peer']
@@ -439,11 +439,11 @@ class TestCourseStaff(XBlockHandlerTestCase):
         # Test that peer assessment path should be oa_peer_cancelled.html for a cancelled submission.
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(bob_item, {'text': "Bob Answer"}, ['peer'])
 
@@ -470,12 +470,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_image_submission(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
 
         # Create an image submission for Bob, and corresponding workflow.
         self._create_submission(bob_item, {
@@ -524,12 +524,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
         """
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
 
         file_keys = ["test_key0", "test_key1", "test_key2"]
         files_descriptions = ["test_description0", "test_description1", "test_description2"]
@@ -583,12 +583,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_file_download_url_error(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
 
         # Create an image submission for Bob, and corresponding workflow.
         self._create_submission(bob_item, {
@@ -615,7 +615,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_area_student_info_full_workflow(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
@@ -633,7 +633,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         overall_feedback = "I think I should tell more people about how important worms are for the ecosystem."
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
 
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(bob_item, {'text': "Bob Answer"}, ['peer', 'self'])
@@ -675,7 +675,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         # If we're not course staff, we shouldn't be able to see the
         # cancel submission option
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
 
         resp = self.request(xblock, 'cancel_submission', json.dumps({}))
@@ -692,11 +692,11 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_cancel_submission_full_flow(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(bob_item, {'text': "Bob Answer"}, ['peer'])
 
@@ -830,11 +830,11 @@ class TestCourseStaff(XBlockHandlerTestCase):
 
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         self._create_submission(bob_item, {'text': "Bob Answer"}, [])
 
@@ -854,7 +854,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         not present in the context when staff assessment is not required.
         """
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, True, "Bob"
+            str(xblock.scope_ids.usage_id), True, True, "Bob"
         )
         _, context = xblock.get_staff_path_and_context()
         self._verify_staff_assessment_context(context, False)
@@ -876,7 +876,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
 
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
 
         resp = self.request(xblock, 'render_staff_grade_form', json.dumps({})).decode('utf-8')
@@ -885,7 +885,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         self.assertNotIn(submission_text, resp)
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(bob_item, {'text': submission_text}, [])
 
@@ -918,12 +918,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_delete_student_state(self, xblock):
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, 'Bob'
+            str(xblock.scope_ids.usage_id), True, False, 'Bob'
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         # Create a submission for Bob, and corresponding workflow.
         submission = self._create_submission(bob_item, {'text': "Bob Answer"}, ['self'])
 
@@ -944,7 +944,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         self.assertIn("final grade", resp.body.decode('utf-8').lower())
 
         # Staff user Bob can clear his own submission
-        xblock.clear_student_state('Bob', 'test_course', xblock.scope_ids.usage_id, bob_item['student_id'])
+        xblock.clear_student_state('Bob', 'test_course', str(xblock.scope_ids.usage_id), bob_item['student_id'])
 
         # Verify that the submission was cleared
         resp = xblock.render_student_info(request)
@@ -955,12 +955,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_delete_student_state_with_files(self, xblock, remove_file_patch):
         # Given we are course staff...
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, 'Bob'
+            str(xblock.scope_ids.usage_id), True, False, 'Bob'
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
 
         # and a student has a submission files and corresponding workflow...
         submission = self._create_submission(
@@ -984,7 +984,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         )
 
         # When we clear the student's state
-        xblock.clear_student_state('Bob', 'test_course', xblock.scope_ids.usage_id, bob_item['student_id'])
+        xblock.clear_student_state('Bob', 'test_course', str(xblock.scope_ids.usage_id), bob_item['student_id'])
 
         # Verify that the files were removed
         remove_file_patch.assert_has_calls([call(key) for key in SAVED_FILES_NAMES])
@@ -1002,7 +1002,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         xblock.clear_student_state(
             MOCK_TEAM_MEMBER_STUDENT_IDS[0],
             'test_course',
-            xblock.scope_ids.usage_id,
+            str(xblock.scope_ids.usage_id),
             STUDENT_ITEM['student_id']
         )
 
@@ -1020,7 +1020,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
     def test_staff_clear_team_state_with_submission_clears_files(self, xblock, delete_files_patch):
         # Given we are staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, 'Bob'
+            str(xblock.scope_ids.usage_id), True, False, 'Bob'
         )
 
         # ... on a team ORA w/ a team submission (which presumably also has files)
@@ -1030,26 +1030,26 @@ class TestCourseStaff(XBlockHandlerTestCase):
         xblock.clear_student_state(
             MOCK_TEAM_MEMBER_STUDENT_IDS[0],
             'test_course',
-            xblock.scope_ids.usage_id,
+            str(xblock.scope_ids.usage_id),
             STUDENT_ITEM['student_id']
         )
 
         # Then we delete files for the team
-        delete_files_patch.assert_called_with(STUDENT_ITEM['course_id'], xblock.scope_ids.usage_id, MOCK_TEAM_ID)
+        delete_files_patch.assert_called_with(STUDENT_ITEM['course_id'], str(xblock.scope_ids.usage_id), MOCK_TEAM_ID)
 
     @patch('openassessment.xblock.staff_area_mixin.delete_shared_files_for_team')
     @scenario('data/team_submission.xml', user_id='Bob')
     def test_staff_clear_team_state_without_submission(self, xblock, delete_files_patch):
         # Given we are staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, 'Bob'
+            str(xblock.scope_ids.usage_id), False, False, 'Bob'
         )
 
         # ... on a team ORA w/out a team submission
         xblock.is_team_assignment = Mock(return_value=True)
 
         # When we clear team state
-        xblock.clear_student_state('Bob', 'test_course', xblock.scope_ids.usage_id, STUDENT_ITEM['student_id'])
+        xblock.clear_student_state('Bob', 'test_course', str(xblock.scope_ids.usage_id), STUDENT_ITEM['student_id'])
 
         # We don't know team info, so don't clear files
         delete_files_patch.assert_not_called()
@@ -1261,7 +1261,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         other_team_name = 'some-other-team-name'
         self._create_team_submission(
             TEAMMATE_ITEM['course_id'],
-            xblock.location,
+            str(xblock.location),
             other_team_id,
             arbitrary_user.id,
             other_team_student_ids,
@@ -1271,7 +1271,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         # Create a team submission for the test team, excluding UserA
         self._create_team_submission(
             TEAMMATE_ITEM['course_id'],
-            xblock.location,
+            str(xblock.location),
             MOCK_TEAM_ID,
             arbitrary_user.id,
             MOCK_TEAM_MEMBER_STUDENT_IDS[1:],
@@ -1489,12 +1489,12 @@ class TestCourseStaff(XBlockHandlerTestCase):
         """
         # Simulate that we are course staff
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
 
         # Create an image submission for Bob, and corresponding workflow.
         self._create_submission(bob_item, {
@@ -1547,13 +1547,13 @@ class TestCourseStaff(XBlockHandlerTestCase):
         but show a warning rather than the override form
         """
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Bob"
+            str(xblock.scope_ids.usage_id), True, False, "Bob"
         )
         xblock.runtime._services['user'] = NullUserService()  # pylint: disable=protected-access
 
         # Create a submission
         bob_item = STUDENT_ITEM.copy()
-        bob_item["item_id"] = xblock.scope_ids.usage_id
+        bob_item["item_id"] = str(xblock.scope_ids.usage_id)
         submission = self._create_submission(bob_item, {'text': "Bob Answer"}, ['staff'])
 
         if cancelled_submission:
@@ -1588,7 +1588,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
             arbitrary_test_user = UserFactory.create()
             return self._create_team_submission(
                 STUDENT_ITEM['course_id'],
-                xblock.location,
+                str(xblock.location),
                 MOCK_TEAM_ID,
                 arbitrary_test_user.id,
                 xblock.get_anonymous_user_ids_for_team(),
@@ -1596,7 +1596,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
             )
         else:
             student_item = STUDENT_ITEM.copy()
-            student_item["item_id"] = xblock.location
+            student_item["item_id"] = str(xblock.location)
             return self._create_submission(student_item, {
                 'text': "Text Answer",
                 'file_keys': kwargs.get('file_keys', []),
@@ -1610,7 +1610,7 @@ class TestCourseStaff(XBlockHandlerTestCase):
         Setup an xblock for teams / individual testing without creating a submission
         """
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, anonymous_user_id
+            str(xblock.scope_ids.usage_id), True, False, anonymous_user_id
         )
         # pylint: disable=protected-access
         xblock.runtime._services['user'] = NullUserService()

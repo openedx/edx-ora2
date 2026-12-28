@@ -84,7 +84,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
         contents.
         """
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         xblock.mfe_views_enabled = True
         xblock_fragment = self.runtime.render(xblock, "student_view")
@@ -125,7 +125,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
         Open Assessment XBlock for authoring purposes.
         """
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, True, False, "Author"
+            str(xblock.scope_ids.usage_id), True, False, "Author"
         )
         xblock.mfe_views_enabled = True
         xblock_fragment = self.runtime.render(xblock, "author_view")
@@ -375,7 +375,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     def test_prompt_intentionally_empty(self, xblock):
         xblock.mfe_views_enabled = True
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         # Verify that prompts intentionally left empty don't create DOM elements
         xblock_fragment = self.runtime.render(xblock, "student_view")
@@ -388,7 +388,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     @scenario('data/basic_scenario.xml')
     def test_page_load_updates_workflow(self, xblock):
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         xblock.mfe_views_enabled = True
 
@@ -417,7 +417,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     def test_student_view_workflow_error(self, xblock):
         xblock.mfe_views_enabled = True
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
 
         # Simulate an error from updating the workflow
@@ -444,7 +444,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
 
             xblock = self.load_scenario('data/dates_scenario.xml')
             xblock.xmodule_runtime = self._create_mock_runtime(
-                xblock.scope_ids.usage_id, False, False, "Bob"
+                str(xblock.scope_ids.usage_id), False, False, "Bob"
             )
             xblock.mfe_views_enabled = True
             xblock_fragment = self.runtime.render(xblock, "student_view")
@@ -628,7 +628,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     @scenario('data/basic_scenario.xml', user_id='Bob')
     def test_default_fields(self, xblock):
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         # Reset all fields in the XBlock to their default values
         for field_name, field in xblock.fields.items():
@@ -662,7 +662,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     def test_ignore_unknown_assessment_types(self, xblock):
         xblock.mfe_views_enabled = True
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         # If the XBlock contains an unknown assessment type
         # (perhaps after a roll-back), it should ignore it.
@@ -678,7 +678,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     @scenario('data/grade_scenario_self_staff.xml', user_id='Bob')
     def test_assessment_type_with_staff(self, xblock):
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         xblock.mfe_views_enabled = True
         # Check that staff-assessment is in assessment_steps
@@ -690,7 +690,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     @scenario('data/grade_scenario_self_only.xml', user_id='Bob')
     def test_assessment_type_without_staff(self, xblock):
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         xblock.mfe_views_enabled = True
         # Check that staff-assessment is not in assessment_steps
@@ -703,7 +703,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     def test_assessment_type_with_staff_not_required(self, xblock):
         xblock.mfe_views_enabled = True
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         StaffAssessmentAPI.staff_assessment_exists = lambda submission_uuid: False
         # Check that staff-assessment is not in assessment_steps
@@ -716,7 +716,7 @@ class TestOpenAssessment(XBlockHandlerTestCase):
     def test_assessment_type_with_staff_override(self, xblock):
         xblock.mfe_views_enabled = True
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         # Override the staff_assessment_exists function to always return True
         StaffAssessmentAPI.staff_assessment_exists = lambda submission_uuid: True

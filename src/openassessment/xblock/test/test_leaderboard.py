@@ -28,7 +28,7 @@ class TestLeaderboardRender(XBlockHandlerTransactionTestCase):
     def test_no_leaderboard(self, xblock):
         xblock.mfe_views_enabled = False
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
 
         # Since there's no leaderboard set in the problem XML,
@@ -39,20 +39,20 @@ class TestLeaderboardRender(XBlockHandlerTransactionTestCase):
     def test_unavailable(self, xblock):
         xblock.mfe_views_enabled = False
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         # Start date is in the future for this scenario
         self._assert_path_and_context(
             xblock,
             'legacy/leaderboard/oa_leaderboard_waiting.html',
-            {'xblock_id': xblock.scope_ids.usage_id}
+            {'xblock_id': str(xblock.scope_ids.usage_id)}
         )
         self._assert_leaderboard_visible(xblock, True)
 
     @scenario('data/leaderboard_show.xml')
     def test_show_no_submissions(self, xblock):
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         xblock.mfe_views_enabled = False
         # No submissions created yet, so the leaderboard shouldn't display any scores
@@ -63,7 +63,7 @@ class TestLeaderboardRender(XBlockHandlerTransactionTestCase):
     def test_show_submissions(self, xblock):
         xblock.mfe_views_enabled = False
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
 
         # Create some submissions (but fewer than the max that can be shown)
@@ -113,7 +113,7 @@ class TestLeaderboardRender(XBlockHandlerTransactionTestCase):
     def test_show_submissions_that_have_greater_than_0_score(self, xblock):
         xblock.mfe_views_enabled = False
         xblock.xmodule_runtime = self._create_mock_runtime(
-            xblock.scope_ids.usage_id, False, False, "Bob"
+            str(xblock.scope_ids.usage_id), False, False, "Bob"
         )
         # Create some submissions (but fewer than the max that can be shown)
         self._create_submissions_and_scores(xblock, [
@@ -315,7 +315,7 @@ class TestLeaderboardRender(XBlockHandlerTransactionTestCase):
                 'allow_latex': xblock.allow_latex,
                 'prompts_type': xblock.prompts_type,
                 'file_upload_type': xblock.file_upload_type,
-                'xblock_id': xblock.scope_ids.usage_id
+                'xblock_id': str(xblock.scope_ids.usage_id)
             },
             workflow_status='done',
         )

@@ -118,7 +118,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "approaching": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -143,7 +143,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "approaching": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -169,7 +169,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "approaching": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -194,7 +194,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "approaching": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -220,7 +220,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -246,7 +246,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -276,7 +276,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "training_approaching": False,
             "training_not_released": False,
             "peer_not_available": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -306,7 +306,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "training_approaching": True,
             "training_not_released": False,
             "peer_not_available": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -333,7 +333,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -360,7 +360,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -389,7 +389,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "peer_approaching": False,
             "peer_not_available": False,
             "peer_not_released": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -417,7 +417,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "peer_not_available": False,
             "peer_approaching": False,
             "peer_not_released": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -445,7 +445,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "peer_not_available": False,
             "peer_approaching": True,
             "peer_not_released": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -471,7 +471,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -497,7 +497,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -526,7 +526,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "peer_not_available": True,
             "peer_approaching": False,
             "peer_not_released": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -555,7 +555,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "peer_not_available": True,
             "peer_approaching": True,
             "peer_not_released": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -581,7 +581,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -610,7 +610,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "self_approaching": False,
             "self_not_released": False,
             "peer_not_available": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -638,7 +638,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "self_approaching": False,
             "self_not_released": False,
             "peer_not_available": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -666,7 +666,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             "self_approaching": True,
             "self_not_released": False,
             "peer_not_available": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -692,7 +692,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -717,7 +717,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "not_yet_open": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -745,7 +745,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "waiting": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -773,7 +773,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "waiting": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -807,7 +807,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "waiting": True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -833,7 +833,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "waiting": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -859,7 +859,7 @@ class TestMessageRender(XBlockHandlerTestCase):
 
         expected_context = {
             "waiting": False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -881,7 +881,7 @@ class TestMessageRender(XBlockHandlerTestCase):
         expected_path = 'legacy/message/oa_message_cancelled.html'
         expected_context = {
             'is_team_assignment': False,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -904,7 +904,7 @@ class TestMessageRender(XBlockHandlerTestCase):
         expected_path = 'legacy/message/oa_message_cancelled.html'
         expected_context = {
             'is_team_assignment': True,
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
 
         self._assert_path_and_context(
@@ -930,7 +930,7 @@ class TestMessageRender(XBlockHandlerTestCase):
         expected_path = 'legacy/message/oa_message_no_team.html'
         expected_context = {
             'teamset_name': 'Teamset Name' if teamset_found else '<id teamset_message_id>',
-            'xblock_id': xblock.scope_ids.usage_id,
+            'xblock_id': str(xblock.scope_ids.usage_id),
         }
         self._assert_path_and_context(
             xblock, expected_path, expected_context,
@@ -959,7 +959,7 @@ class TestMessageRender(XBlockHandlerTestCase):
             expected_path = 'legacy/message/oa_message_no_team.html'
             expected_context['teamset_name'] = "Teamset Name"
 
-        expected_context['xblock_id'] = xblock.scope_ids.usage_id
+        expected_context['xblock_id'] = str(xblock.scope_ids.usage_id)
 
         self._assert_path_and_context(
             xblock, expected_path, expected_context,
