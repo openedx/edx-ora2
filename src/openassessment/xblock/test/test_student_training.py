@@ -39,7 +39,7 @@ class StudentTrainingTest(XBlockHandlerTestCase, SubmissionTestMixin):
         """
         path, context = xblock.training_path_and_context()
 
-        expected_context['xblock_id'] = xblock.scope_ids.usage_id
+        expected_context['xblock_id'] = str(xblock.scope_ids.usage_id)
 
         self.assertEqual(path, expected_path)
         self.assertEqual(len(context), len(expected_context))
@@ -279,7 +279,7 @@ class StudentTrainingAssessTest(StudentTrainingTest):
         """
         path, context = xblock.training_path_and_context()
 
-        expected_context['xblock_id'] = xblock.scope_ids.usage_id
+        expected_context['xblock_id'] = str(xblock.scope_ids.usage_id)
 
         self.assertEqual(path, expected_path)
         self.assertEqual(len(context), len(expected_context))

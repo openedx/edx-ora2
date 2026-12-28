@@ -517,7 +517,7 @@ class PageDataSubmissionSerializerTest(MFEHandlersTestBase):
         arbitrary_user = get_user_model().objects.create_user(username='someuser', password='asdfasdfasf')
         self._create_team_submission_and_workflow(
             'test_course',
-            xblock.scope_ids.usage_id,
+            str(xblock.scope_ids.usage_id),
             MOCK_TEAM_ID,
             arbitrary_user.id,
             ['rl', 'r2', 'r5'],

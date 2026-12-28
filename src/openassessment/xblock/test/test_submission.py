@@ -4,6 +4,7 @@ Test submission to the OpenAssessment XBlock.
 
 import datetime as dt
 import json
+from urllib.parse import unquote
 from unittest.mock import ANY, Mock, call, patch
 from testfixtures import LogCapture
 import pytz
@@ -285,8 +286,8 @@ class SubmissionTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin):
                                                               "filename": "test.jpg"}), response_format='json')
         self.assertTrue(resp['success'])
         self.assertIn(
-            '/submissions_attachments/test_student/test_course/' + xblock.scope_ids.usage_id,
-            resp['url']
+            '/submissions_attachments/test_student/test_course/' + str(xblock.scope_ids.usage_id),
+            unquote(resp['url'])
         )
 
     @mock_s3
@@ -317,8 +318,8 @@ class SubmissionTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin):
                                                               "filename": "test.jpg"}), response_format='json')
         self.assertTrue(resp['success'])
         self.assertIn(
-            '/submissions_attachments/test_student/test_course/' + xblock.scope_ids.usage_id,
-            resp['url']
+            '/submissions_attachments/test_student/test_course/' + str(xblock.scope_ids.usage_id),
+            unquote(resp['url'])
         )
 
     @freeze_time('2023-10-17 12:00:01')
@@ -333,13 +334,13 @@ class SubmissionTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin):
         """ Test generate correct download URL with existing file. should create a file and get the download URL """
         conn = boto3.client("s3")
         conn.create_bucket(Bucket="mybucket")
-        key = "submissions_attachments/test_student/test_course/" + xblock.scope_ids.usage_id
+        key = "submissions_attachments/test_student/test_course/" + str(xblock.scope_ids.usage_id)
         conn.put_object(
             Bucket="mybucket",
             Key=key,
             Body=b"How d'ya do?"
         )
-        download_url = api.get_download_url("test_student/test_course/" + xblock.scope_ids.usage_id)
+        download_url = api.get_download_url("test_student/test_course/" + str(xblock.scope_ids.usage_id))
 
         xblock.xmodule_runtime = Mock(
             course_id=COURSE_ID,
@@ -386,7 +387,7 @@ class SubmissionTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin):
         """
         Test that after deleting a file, the remaining files are correctly submitted.
         """
-        self._create_uploaded_files(5, xblock.scope_ids.usage_id)
+        self._create_uploaded_files(5, str(xblock.scope_ids.usage_id))
         xblock.xmodule_runtime = Mock(
             course_id=COURSE_ID,
             anonymous_student_id='test_student',
@@ -492,8 +493,8 @@ class SubmissionTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin):
                                                               'filename': 'test.PDF'}), response_format='json')
         self.assertTrue(resp['success'])
         self.assertIn(
-            '/submissions_attachments/test_student/test_course/' + xblock.scope_ids.usage_id,
-            resp['url']
+            '/submissions_attachments/test_student/test_course/' + str(xblock.scope_ids.usage_id),
+            unquote(resp['url'])
         )
 
     @scenario('data/submission_open.xml', user_id="Bob")
@@ -992,7 +993,7 @@ class SubmissionRenderTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin)
             'team_id': MOCK_TEAM_ID,
             'team_info_extra': 'more team info'
         }
-        usage_id = xblock.scope_ids.usage_id
+        usage_id = str(xblock.scope_ids.usage_id)
         student_item_dict = {
             'item_id': usage_id
         }
@@ -1834,7 +1835,7 @@ class SubmissionRenderTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin)
         arbitrary_user = get_user_model().objects.create_user(username='someuser', password='asdfasdfasf')
         _, team_workflow = self._create_team_submission_and_workflow(
             'test_course',
-            xblock.scope_ids.usage_id,
+            str(xblock.scope_ids.usage_id),
             'TeamA',
             arbitrary_user.id,
             ['r5', 'tA1', 'tA2', 'tA3'],
@@ -1868,7 +1869,7 @@ class SubmissionRenderTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin)
         arbitrary_user = get_user_model().objects.create_user(username='someuser', password='asdfasdfasf')
         _, team_workflow = self._create_team_submission_and_workflow(
             'test_course',
-            xblock.scope_ids.usage_id,
+            str(xblock.scope_ids.usage_id),
             'TeamA',
             arbitrary_user.id,
             ['r5', 'tA1', 'tA2', 'tA3'],
@@ -1920,7 +1921,7 @@ class SubmissionRenderTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin)
         arbitrary_user = get_user_model().objects.create_user(username='someuser', password='asdfasdfasf')
         self._create_team_submission_and_workflow(
             'test_course',
-            xblock.scope_ids.usage_id,
+            str(xblock.scope_ids.usage_id),
             MOCK_TEAM_ID,
             arbitrary_user.id,
             ['rl', 'r2'],
@@ -2029,7 +2030,7 @@ class SubmissionRenderTest(SubmissionXBlockHandlerTestCase, SubmissionTestMixin)
             AssertionError: An assertion failed.
 
         """
-        expected_context['xblock_id'] = xblock.scope_ids.usage_id
+        expected_context['xblock_id'] = str(xblock.scope_ids.usage_id)
         path, context = xblock.submission_path_and_context()
         self.maxDiff = None  # pylint: disable=invalid-name
 
